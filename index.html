@@ -289,15 +289,15 @@ const fmt=n=>Math.round(n).toLocaleString("uk-UA");
 
 /* ---------- Класи ---------- */
 const CLASSES={
-  warrior:{name:"Воїн",icon:"🛡️",hp:145,dmg:14,armor:7,crit:6,speed:1.0,lifesteal:0,
+  warrior:{name:"Воїн",icon:"🛡️",hp:140,dmg:17,armor:7,crit:9,speed:1.10,lifesteal:0,
     desc:"Збалансований боєць у важкій броні. Тримає удар і відповідає своїм.",
-    ability:"Бойовий клич",abilityDesc:"лікує 28% HP, наступний удар — гарантований крит",abilityCd:14,weapon:"sword"},
-  rogue:{name:"Розбійник",icon:"🗡️",hp:108,dmg:12,armor:3,crit:22,speed:1.38,lifesteal:2,
+    ability:"Бойовий клич",abilityDesc:"лікує 28% HP, наступний удар — гарантований крит",abilityCd:12,weapon:"sword"},
+  rogue:{name:"Розбійник",icon:"🗡️",hp:112,dmg:12,armor:3,crit:18,speed:1.30,lifesteal:2,
     desc:"Швидкі удари й часті крити. Живе за рахунок ухилень і контрударів.",
-    ability:"Тіньовий шквал",abilityDesc:"5 швидких ударів із підвищеним шансом криту",abilityCd:12,weapon:"daggers"},
-  mage:{name:"Маг",icon:"🔮",hp:98,dmg:17,armor:2,crit:11,speed:0.92,lifesteal:0,
-    desc:"Кришталево крихкий, але його вогонь спопеляє навіть босів.",
-    ability:"Вогняна хвиля",abilityDesc:"величезна шкода + горіння 4 секунди",abilityCd:13,weapon:"staff"}
+    ability:"Тіньовий шквал",abilityDesc:"4 швидкі удари з підвищеним шансом криту",abilityCd:12,weapon:"daggers"},
+  mage:{name:"Маг",icon:"🔮",hp:124,dmg:16,armor:4,crit:11,speed:0.98,lifesteal:0,
+    desc:"Його вогонь спопеляє навіть босів, а хвиля полум'я повертає йому сили.",
+    ability:"Вогняна хвиля",abilityDesc:"велика шкода + горіння 4 секунди + лікування 13% HP",abilityCd:13,weapon:"staff"}
 };
 
 /* ---------- Локації та монстри ---------- */
@@ -305,35 +305,35 @@ const CLASSES={
    type: normal|fast|tank|poison|shooter|vampire */
 const LOCATIONS=[
  {name:"Проклятий ліс",sky:["#0a1a12","#123324"],ground:"#0d2016",accent:"#4ade80",scene:"forest",enemies:[
-   {name:"Тіньовий вовк",shape:"beast",type:"fast",c1:"#2b3a2f",c2:"#16241a",eye:"#a3e635",hp:62,dmg:9,interval:2.3,windup:.55},
-   {name:"Гнилий ходун",shape:"golem",type:"tank",c1:"#4a3b26",c2:"#2a2013",eye:"#facc15",hp:135,dmg:13,interval:3.4,windup:1.25},
-   {name:"Отруйна павучиха",shape:"spider",type:"poison",c1:"#3b2a4d",c2:"#1e1429",eye:"#c084fc",hp:74,dmg:8,interval:2.7,windup:.8},
-   {name:"Лісовий привид",shape:"wraith",type:"shooter",c1:"#36534a",c2:"#16281f",eye:"#6ee7b7",hp:68,dmg:11,interval:2.9,windup:.9}],
-  boss:{name:"Король тернів",shape:"demon",type:"boss",c1:"#2f4a26",c2:"#16280f",eye:"#f87171",hp:430,dmg:17,interval:3.0,windup:1.0}},
+   {name:"Тіньовий вовк",shape:"beast",type:"fast",c1:"#2b3a2f",c2:"#16241a",eye:"#a3e635",hp:135,dmg:17,interval:2.0,windup:0.5},
+   {name:"Гнилий ходун",shape:"golem",type:"tank",c1:"#4a3b26",c2:"#2a2013",eye:"#facc15",hp:295,dmg:25,interval:3.1,windup:1.15},
+   {name:"Отруйна павучиха",shape:"spider",type:"poison",c1:"#3b2a4d",c2:"#1e1429",eye:"#c084fc",hp:165,dmg:15,interval:2.4,windup:0.75},
+   {name:"Лісовий привид",shape:"wraith",type:"shooter",c1:"#36534a",c2:"#16281f",eye:"#6ee7b7",hp:150,dmg:21,interval:2.65,windup:0.85}],
+  boss:{name:"Король тернів",shape:"demon",type:"boss",c1:"#2f4a26",c2:"#16280f",eye:"#f87171",hp:1030,dmg:31,interval:2.7,windup:0.9}},
  {name:"Руїни замку",sky:["#141126","#2a2148"],ground:"#1b1730",accent:"#a78bfa",scene:"castle",enemies:[
-   {name:"Скелет-вартовий",shape:"skeleton",type:"normal",c1:"#d6d0c2",c2:"#8a8474",eye:"#fbbf24",hp:86,dmg:12,interval:2.7,windup:.85},
-   {name:"Лицар-привид",shape:"golem",type:"tank",c1:"#4b4f66",c2:"#262938",eye:"#93c5fd",hp:165,dmg:16,interval:3.5,windup:1.3},
-   {name:"Мертвий арбалетник",shape:"skeleton",type:"shooter",c1:"#c9c2ae",c2:"#7a7462",eye:"#f87171",hp:78,dmg:14,interval:3.0,windup:.95},
-   {name:"Горгулья",shape:"demon",type:"fast",c1:"#55506b",c2:"#2e2a40",eye:"#facc15",hp:80,dmg:12,interval:2.3,windup:.55}],
-  boss:{name:"Полеглий король",shape:"skeleton",type:"boss",c1:"#e5dfc9",c2:"#948d76",eye:"#ef4444",hp:520,dmg:20,interval:3.0,windup:1.0}},
+   {name:"Скелет-вартовий",shape:"skeleton",type:"normal",c1:"#d6d0c2",c2:"#8a8474",eye:"#fbbf24",hp:210,dmg:25,interval:2.4,windup:0.8},
+   {name:"Лицар-привид",shape:"golem",type:"tank",c1:"#4b4f66",c2:"#262938",eye:"#93c5fd",hp:405,dmg:33,interval:3.1,windup:1.15},
+   {name:"Мертвий арбалетник",shape:"skeleton",type:"shooter",c1:"#c9c2ae",c2:"#7a7462",eye:"#f87171",hp:190,dmg:29,interval:2.65,windup:0.85},
+   {name:"Горгулья",shape:"demon",type:"fast",c1:"#55506b",c2:"#2e2a40",eye:"#facc15",hp:195,dmg:25,interval:2.0,windup:0.5}],
+  boss:{name:"Полеглий король",shape:"skeleton",type:"boss",c1:"#e5dfc9",c2:"#948d76",eye:"#ef4444",hp:1350,dmg:40,interval:2.7,windup:0.9}},
  {name:"Вогняне підземелля",sky:["#1c0703","#471505"],ground:"#2a0e04",accent:"#fb923c",scene:"dungeon",enemies:[
-   {name:"Вогняний імп",shape:"demon",type:"fast",c1:"#8a2f12",c2:"#471505",eye:"#fde047",hp:92,dmg:15,interval:2.3,windup:.55},
-   {name:"Лавовий голем",shape:"golem",type:"tank",c1:"#5c2a14",c2:"#2e1206",eye:"#fb923c",hp:195,dmg:19,interval:3.5,windup:1.3},
-   {name:"Пекельний чаклун",shape:"witch",type:"shooter",c1:"#6d1d12",c2:"#380d06",eye:"#fca5a5",hp:90,dmg:17,interval:3.0,windup:.95},
-   {name:"Сірчана гадюка",shape:"serpent",type:"poison",c1:"#7a5a16",c2:"#42300a",eye:"#fde047",hp:96,dmg:13,interval:2.7,windup:.8}],
-  boss:{name:"Володар попелу",shape:"demon",type:"boss",c1:"#6b2010",c2:"#300d05",eye:"#fde047",hp:640,dmg:24,interval:3.0,windup:1.0}},
+   {name:"Вогняний імп",shape:"demon",type:"fast",c1:"#8a2f12",c2:"#471505",eye:"#fde047",hp:240,dmg:32,interval:2.0,windup:0.5},
+   {name:"Лавовий голем",shape:"golem",type:"tank",c1:"#5c2a14",c2:"#2e1206",eye:"#fb923c",hp:505,dmg:41,interval:3.1,windup:1.15},
+   {name:"Пекельний чаклун",shape:"witch",type:"shooter",c1:"#6d1d12",c2:"#380d06",eye:"#fca5a5",hp:235,dmg:37,interval:2.65,windup:0.85},
+   {name:"Сірчана гадюка",shape:"serpent",type:"poison",c1:"#7a5a16",c2:"#42300a",eye:"#fde047",hp:250,dmg:28,interval:2.4,windup:0.75}],
+  boss:{name:"Володар попелу",shape:"demon",type:"boss",c1:"#6b2010",c2:"#300d05",eye:"#fde047",hp:1760,dmg:50,interval:2.7,windup:0.9}},
  {name:"Мертве болото",sky:["#0a1611","#1d3325"],ground:"#10231a",accent:"#34d399",scene:"swamp",enemies:[
-   {name:"Утопленик",shape:"wraith",type:"fast",c1:"#33524a",c2:"#16281f",eye:"#a7f3d0",hp:104,dmg:17,interval:2.3,windup:.55},
-   {name:"Трясовинний троль",shape:"golem",type:"tank",c1:"#3f5136",c2:"#1f2b1a",eye:"#facc15",hp:225,dmg:22,interval:3.5,windup:1.3},
-   {name:"Отруйна жаба",shape:"beast",type:"poison",c1:"#3d6b2f",c2:"#1c3314",eye:"#bef264",hp:108,dmg:15,interval:2.7,windup:.8},
-   {name:"Болотна відьма",shape:"witch",type:"shooter",c1:"#2f4a3a",c2:"#14231a",eye:"#6ee7b7",hp:102,dmg:19,interval:3.0,windup:.95}],
-  boss:{name:"Матір трясовини",shape:"witch",type:"boss",c1:"#2c4a34",c2:"#101f14",eye:"#4ade80",hp:760,dmg:27,interval:3.0,windup:1.0}},
+   {name:"Утопленик",shape:"wraith",type:"fast",c1:"#33524a",c2:"#16281f",eye:"#a7f3d0",hp:285,dmg:38,interval:2.0,windup:0.5},
+   {name:"Трясовинний троль",shape:"golem",type:"tank",c1:"#3f5136",c2:"#1f2b1a",eye:"#facc15",hp:620,dmg:50,interval:3.1,windup:1.15},
+   {name:"Отруйна жаба",shape:"beast",type:"poison",c1:"#3d6b2f",c2:"#1c3314",eye:"#bef264",hp:295,dmg:34,interval:2.4,windup:0.75},
+   {name:"Болотна відьма",shape:"witch",type:"shooter",c1:"#2f4a3a",c2:"#14231a",eye:"#6ee7b7",hp:280,dmg:43,interval:2.65,windup:0.85}],
+  boss:{name:"Матір трясовини",shape:"witch",type:"boss",c1:"#2c4a34",c2:"#101f14",eye:"#4ade80",hp:2200,dmg:59,interval:2.7,windup:0.9}},
  {name:"Крижана печера",sky:["#071422","#16334f"],ground:"#0d2136",accent:"#7dd3fc",scene:"ice",enemies:[
-   {name:"Крижаний вовк",shape:"beast",type:"fast",c1:"#5b7d99",c2:"#2c4257",eye:"#bae6fd",hp:118,dmg:19,interval:2.3,windup:.55},
-   {name:"Сніговий голем",shape:"golem",type:"tank",c1:"#9db8cc",c2:"#54708a",eye:"#38bdf8",hp:255,dmg:25,interval:3.5,windup:1.3},
-   {name:"Крижана змія",shape:"serpent",type:"poison",c1:"#4a7d99",c2:"#21405a",eye:"#e0f2fe",hp:122,dmg:17,interval:2.7,windup:.8},
-   {name:"Морозний привид",shape:"wraith",type:"shooter",c1:"#7fa8c4",c2:"#33526b",eye:"#e0f2fe",hp:116,dmg:21,interval:3.0,windup:.95}],
-  boss:{name:"Король вічної зими",shape:"demon",type:"boss",c1:"#6d94b3",c2:"#2c4a63",eye:"#7dd3fc",hp:900,dmg:30,interval:3.0,windup:1.0}}
+   {name:"Крижаний вовк",shape:"beast",type:"fast",c1:"#5b7d99",c2:"#2c4257",eye:"#bae6fd",hp:350,dmg:46,interval:2.0,windup:0.5},
+   {name:"Сніговий голем",shape:"golem",type:"tank",c1:"#9db8cc",c2:"#54708a",eye:"#38bdf8",hp:750,dmg:60,interval:3.1,windup:1.15},
+   {name:"Крижана змія",shape:"serpent",type:"poison",c1:"#4a7d99",c2:"#21405a",eye:"#e0f2fe",hp:360,dmg:41,interval:2.4,windup:0.75},
+   {name:"Морозний привид",shape:"wraith",type:"shooter",c1:"#7fa8c4",c2:"#33526b",eye:"#e0f2fe",hp:340,dmg:50,interval:2.65,windup:0.85}],
+  boss:{name:"Король вічної зими",shape:"demon",type:"boss",c1:"#6d94b3",c2:"#2c4a63",eye:"#7dd3fc",hp:2790,dmg:71,interval:2.7,windup:0.9}}
 ];
 const TYPE_LABEL={normal:"звичайний",fast:"⚡ швидкий — короткий замах!",tank:"🧱 танк — багато HP, важкий удар",
   poison:"☠️ отруйний — отрута їсть HP",shooter:"🏹 стрілець — снаряд летить, ухиляйся від нього",
@@ -567,6 +567,7 @@ function refreshMenu(){
 /* ---------- Спавн ворогів ---------- */
 let waveQueue=0;
 function spawnEnemy(){
+  timers.burnT=0;timers.projectile=null;
   const def=locDef(),tier=S.loc;
   const isBoss=S.wave===5;
   const tpl=isBoss?def.boss:pick(def.enemies);
@@ -588,8 +589,8 @@ function startWave(){
   timers.projectile=null;timers.poisonT=0;timers.burnT=0;
   spawnEnemy();
 }
-function startLocation(fromDeath){
-  S.wave=1;S.hp=derived().hp;S.pendingForge=false;
+function startLocation(fromDeath,keepHp){
+  S.wave=1;S.hp=keepHp?clamp(S.hp,1,derived().hp):derived().hp;S.pendingForge=false;
   S.waveLeft=null;S.pendingCard=null;S.pendingBoss=false;
   timers.strikeCd=0;timers.dodgeCd=0;timers.dodgeT=0;timers.abilityCd=0;
   timers.counterT=0;timers.poisonT=0;timers.burnT=0;timers.projectile=null;
@@ -662,12 +663,14 @@ function useAbility(){
     announce("🛡️ Бойовий клич!","Наступний УДАР — гарантований крит");
     SFX.heal();burst(sceneW()/2,sceneH()*.8,"#4ade80",26,220);
   }else if(S.cls==="rogue"){
-    timers.rogueHits=5;timers.rogueT=0;
+    timers.rogueHits=4;timers.rogueT=0;
     announce("🗡️ Тіньовий шквал!","");
     SFX.dodge();
   }else{
-    heroHit(4.2,false,"ВОГНЯНА ХВИЛЯ!");
-    timers.burnT=4;timers.burnDps=d.dmg*.55;
+    heroHit(3.8,false,"ВОГНЯНА ХВИЛЯ!");
+    timers.burnT=4;timers.burnDps=d.dmg*.48;
+    S.hp=clamp(S.hp+d.hp*.13,0,d.hp);
+    addFloater(sceneW()/2,sceneH()*.72,"+"+Math.round(d.hp*.13)+" ❤️","#4ade80",22);
     SFX.fire();timers.shake=.35;
     const p=enemyScreenPos();burst(p.x,p.y,"#fb923c",46,420);burst(p.x,p.y,"#fde047",24,300);
   }
@@ -831,7 +834,8 @@ function openForge(){
   S.furthest=Math.max(S.furthest,S.loc+1);
   const nextLoc=LOCATIONS[S.loc%LOCATIONS.length];
   $("forgeSub").innerHTML="👑 Бос повалений! Далі — локація "+(S.loc+1)+" «"+nextLoc.name+
-    "».<br>🪙 "+fmt(S.coins)+" · 🔩 "+fmt(S.mats)+" · 👻 "+fmt(S.souls)+" душ";
+    "».<br>🪙 "+fmt(S.coins)+" · 🔩 "+fmt(S.mats)+" · 👻 "+fmt(S.souls)+" душ"+
+    "<br>Здоров'я саме не відновиться — полікуйся тут або йди далі пораненим.";
   $("forgeStats").innerHTML=statGridHTML();
   let html="";
   for(const slot of Object.keys(SLOTS)){
@@ -944,7 +948,7 @@ $("btnNewGame").onclick=()=>{
 };
 $("btnForgeNext").onclick=()=>{
   S.loc++;S.furthest=Math.max(S.furthest,S.loc);
-  save();startLocation();
+  save();startLocation(false,true);
 };
 $("btnRevive").onclick=()=>startLocation(true);
 $("btnPause").onclick=()=>{
@@ -1610,7 +1614,7 @@ function loop(ts){
       timers.rogueT-=dt;
       if(timers.rogueT<=0){
         timers.rogueT=.15;timers.rogueHits--;
-        heroHit(.78,Math.random()<.4);
+        heroHit(.74,Math.random()<.4);
       }
     }
     if(mode==="fight"&&enemy){
