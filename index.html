@@ -385,7 +385,13 @@ function genItem(tier,boss){
 }
 function effStats(item){ /* характеристики з урахуванням прокачки в кузні */
   const k=1+item.upgrade*.12,o={};
-  for(const s in item.stats)o[s]=Math.round(item.stats[s]*k);
+  for(const s in item.stats){
+    const base=item.stats[s];
+    /* Кожен рівень кузні реально дає щонайменше +1 до кожної наявної
+       характеристики: саме округлення +12% для малих значень (крит 2 у кільця)
+       перші два кроки лишало те саме число, а монети й матеріали списувалися. */
+    o[s]=base>0?Math.max(Math.round(base*k),base+item.upgrade):0;
+  }
   return o;
 }
 function itemStatText(item){
@@ -430,7 +436,7 @@ function derived(){
   }
   d.dmg*=1+S.bless.dmg*.03;
   d.hp+=S.bless.hp*15;
-  d.crit+=S.bless.crit;
+  d.crit=Math.min(100,d.crit+S.bless.crit); /* стеля: шанс криту не буває понад 100% */
   d.speed=c.speed*(1+d.speedPct/100);
   d.dmg=Math.round(d.dmg*10)/10;
   return d;
@@ -510,7 +516,7 @@ function statGridHTML(){
   return "<div><span>⚔️ Шкода</span><b>"+d.dmg+"</b></div>"+
    "<div><span>🛡️ Броня</span><b>"+d.armor+" (−"+Math.round(100*d.armor/(100+d.armor))+"%)</b></div>"+
    "<div><span>❤️ Макс. HP</span><b>"+fmt(d.hp)+"</b></div>"+
-   "<div><span>💥 Крит</span><b>"+d.crit+"%</b></div>"+
+   "<div><span>💥 Крит</span><b>"+d.crit+"%"+(d.crit>=100?" МАКС":"")+"</b></div>"+
    "<div><span>🩸 Вампіризм</span><b>"+d.lifesteal+"%</b></div>"+
    "<div><span>⚡ Ударів/сек</span><b>"+d.speed.toFixed(2)+"</b></div>"+
    "<div><span>✨ Здібність</span><b>"+c.ability+"</b></div>"+
@@ -829,6 +835,56 @@ function upgradeCost(item){
   return {coins:Math.round(34*(item.upgrade+1)*rm*Math.pow(1.16,S.loc-1)),
           mats:2+item.upgrade};
 }
+/* Реальний приріст наступної прокачки: крит рахуємо лише до стелі 100%,
+   щоб гравець до покупки бачив саме те, що отримає, а не обіцянку +12%. */
+function upgradePreview(item){
+  const cur=effStats(item),
+        next=effStats({stats:item.stats,upgrade:item.upgrade+1}),
+        critHeadroom=Math.max(0,100-derived().crit),
+        gains={};
+  let hasEffect=false;
+  for(const s of Object.keys(STAT_LABEL)){
+    let g=next[s]-cur[s];
+    if(s==="crit")g=Math.min(g,critHeadroom);
+    gains[s]=g;
+    if(g>0)hasEffect=true;
+  }
+  return {cur,next,gains,critHeadroom,hasEffect};
+}
+function upgradeGainText(p){
+  return Object.keys(STAT_LABEL).filter(s=>p.cur[s]>0).map(s=>{
+    const icon=STAT_LABEL[s].split(" ")[0],raw=p.next[s]-p.cur[s];
+    if(s==="crit"&&p.gains.crit<raw)return icon+"+"+p.gains.crit+" (МАКС 100%)";
+    if(s==="crit"&&p.gains.crit>0&&p.gains.crit===p.critHeadroom)
+      return icon+"+"+p.gains.crit+" (до МАКС 100%)";
+    return icon+"+"+p.gains[s];
+  }).join(" ");
+}
+function tryUpgrade(slot){ /* списання лише якщо прокачка справді щось дає */
+  const it=S.gear[slot],cost=upgradeCost(it);
+  if(!upgradePreview(it).hasEffect||S.coins<cost.coins||S.mats<cost.mats)return false;
+  const oldMax=derived().hp;
+  S.coins-=cost.coins;S.mats-=cost.mats;it.upgrade++;
+  S.hp=clamp(S.hp+(derived().hp-oldMax),1,derived().hp);
+  return true;
+}
+const BLESS_COST=3;
+/* Благословення шкоди (+3%) і HP (+15) стелі не мають і завжди дають ефект;
+   крит упирається в 100% — на стелі покупка заблокована, душі не списуються. */
+function blessBlocked(kind){return kind==="crit"&&derived().crit>=100;}
+function tryBless(kind){
+  if(S.souls<BLESS_COST||blessBlocked(kind))return false;
+  S.souls-=BLESS_COST;S.bless[kind]++;
+  if(kind==="hp")S.hp=clamp(S.hp+15,1,derived().hp);
+  return true;
+}
+function healCost(){return Math.round(26*Math.pow(1.18,S.loc-1));}
+function tryHeal(){ /* повне HP — лікування не продається, монети не списуються */
+  const cost=healCost();
+  if(S.hp>=derived().hp-1||S.coins<cost)return false;
+  S.coins-=cost;S.hp=derived().hp;
+  return true;
+}
 function openForge(){
   mode="forge";S.pendingForge=true;
   S.furthest=Math.max(S.furthest,S.loc+1);
@@ -839,49 +895,46 @@ function openForge(){
   $("forgeStats").innerHTML=statGridHTML();
   let html="";
   for(const slot of Object.keys(SLOTS)){
-    const it=S.gear[slot],cost=upgradeCost(it);
-    const can=S.coins>=cost.coins&&S.mats>=cost.mats;
+    const it=S.gear[slot],cost=upgradeCost(it),prev=upgradePreview(it);
+    const can=prev.hasEffect&&S.coins>=cost.coins&&S.mats>=cost.mats;
     html+='<div class="forgeRow"><div class="fi">'+SLOTS[slot].icon+'</div><div class="fm"><b style="color:'+
       RARITY[it.rarity].color+'">'+it.name+(it.upgrade?" +"+it.upgrade:"")+"</b><span>"+
-      SLOTS[slot].name+" · "+itemStatText(it)+" → прокачка +12% до характеристик</span></div>"+
-      '<button class="buyBtn" data-upgrade="'+slot+'" '+(can?"":"disabled")+">🔨 +1<br>"+
-      cost.coins+" 🪙 · "+cost.mats+" 🔩</button></div>";
+      SLOTS[slot].name+" · "+itemStatText(it)+"<br>🔨 прокачка дасть: "+upgradeGainText(prev)+"</span></div>"+
+      '<button class="buyBtn" data-upgrade="'+slot+'" '+(can?"":"disabled")+">"+
+      (prev.hasEffect?"🔨 +1<br>"+cost.coins+" 🪙 · "+cost.mats+" 🔩":"МАКС<br>крит 100%")+
+      "</button></div>";
   }
   $("forgeList").innerHTML=html;
-  const healCost=Math.round(26*Math.pow(1.18,S.loc-1));
+  const hc=healCost();
   const full=S.hp>=derived().hp-1;
-  const blessCost=3;
+  const critMaxed=blessBlocked("crit");
   $("forgeExtra").innerHTML=
     '<div class="forgeRow"><div class="fi">❤️</div><div class="fm"><b>Повне лікування</b><span>HP: '+
       fmt(Math.ceil(S.hp))+" / "+fmt(derived().hp)+'</span></div>'+
-      '<button class="buyBtn" id="btnHeal" '+((full||S.coins<healCost)?"disabled":"")+">Лікувати<br>"+healCost+" 🪙</button></div>"+
+      '<button class="buyBtn" id="btnHeal" '+((full||S.coins<hc)?"disabled":"")+">"+
+      (full?"❤️ МАКС HP":"Лікувати<br>"+hc+" 🪙")+"</button></div>"+
     '<div class="forgeRow"><div class="fi">👻</div><div class="fm"><b>Благословення душ</b><span>Назавжди: зараз +'+
-      (S.bless.dmg*3)+"% шкоди, +"+(S.bless.hp*15)+" HP, +"+S.bless.crit+"% криту</span></div>"+
+      (S.bless.dmg*3)+"% шкоди, +"+(S.bless.hp*15)+" HP, +"+S.bless.crit+"% криту"+
+      "<br>Крит зараз: "+derived().crit+"% / 100%"+(critMaxed?" — МАКС":"")+"</span></div>"+
       '<div style="display:grid;gap:5px">'+
-      '<button class="buyBtn" data-bless="dmg" '+(S.souls<blessCost?"disabled":"")+">+3% шкоди · "+blessCost+" 👻</button>"+
-      '<button class="buyBtn" data-bless="hp" '+(S.souls<blessCost?"disabled":"")+">+15 HP · "+blessCost+" 👻</button>"+
-      '<button class="buyBtn" data-bless="crit" '+(S.souls<blessCost?"disabled":"")+">+1% криту · "+blessCost+" 👻</button>"+
+      '<button class="buyBtn" data-bless="dmg" '+(S.souls<BLESS_COST?"disabled":"")+">+3% шкоди · "+BLESS_COST+" 👻</button>"+
+      '<button class="buyBtn" data-bless="hp" '+(S.souls<BLESS_COST?"disabled":"")+">+15 HP · "+BLESS_COST+" 👻</button>"+
+      '<button class="buyBtn" data-bless="crit" '+((S.souls<BLESS_COST||critMaxed)?"disabled":"")+">"+
+      (critMaxed?"💥 Крит МАКС 100%":"+1% криту · "+BLESS_COST+" 👻")+"</button>"+
       "</div></div>";
   $("btnForgeNext").textContent="⚔️ До локації "+(S.loc+1)+" «"+nextLoc.name+"»";
   showScreen("scrForge");save();updateHUD();
   document.querySelectorAll("[data-upgrade]").forEach(b=>b.onclick=()=>{
-    const it=S.gear[b.dataset.upgrade],cost=upgradeCost(it);
-    if(S.coins<cost.coins||S.mats<cost.mats)return;
-    const oldMax=derived().hp;
-    S.coins-=cost.coins;S.mats-=cost.mats;it.upgrade++;
-    S.hp=clamp(S.hp+(derived().hp-oldMax),1,derived().hp);
+    if(!tryUpgrade(b.dataset.upgrade))return;
     SFX.forge();vibrate(40);save();openForge();
   });
   document.querySelectorAll("[data-bless]").forEach(b=>b.onclick=()=>{
-    if(S.souls<blessCost)return;
-    S.souls-=blessCost;S.bless[b.dataset.bless]++;
-    if(b.dataset.bless==="hp")S.hp=clamp(S.hp+15,1,derived().hp);
+    if(!tryBless(b.dataset.bless))return;
     SFX.heal();save();openForge();
   });
   const hb=$("btnHeal");
   if(hb)hb.onclick=()=>{
-    if(S.coins<healCost)return;
-    S.coins-=healCost;S.hp=derived().hp;
+    if(!tryHeal())return;
     SFX.heal();save();openForge();
   };
 }
